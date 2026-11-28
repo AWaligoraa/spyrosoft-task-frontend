@@ -29,8 +29,9 @@ function json(body: unknown, status = 200): Response {
 
 export function install(options: {
   mix?: DayMix[] | 'fail'
+  chargers?: Charger[]
   windowStatus?: number
-  windowBody?: { start: string; end: string; cleanShare: number }
+  windowBody?: { start: string; end: string; cleanShare: number; availableChargers?: Charger[] }
   failSecondCreate?: boolean
 } = {}) {
   const reservations: Reservation[] = []
@@ -53,7 +54,7 @@ export function install(options: {
         return json(options.windowBody)
       }
       if (url.endsWith('/api/chargers')) {
-        return json(chargers)
+        return json(options.chargers ?? chargers)
       }
       if (url.endsWith('/api/reservations') && method === 'GET') {
         return json(reservations)
@@ -90,6 +91,11 @@ export function install(options: {
       throw new Error(`Unexpected ${method} ${url}`)
     }),
   )
+}
+
+export function requestedUrl(path: string): string | undefined {
+  const call = vi.mocked(fetch).mock.calls.find((entry) => String(entry[0]).includes(path))
+  return call ? String(call[0]) : undefined
 }
 
 export function requested(path: string, method = 'GET'): boolean {
