@@ -10,3 +10,9 @@ export interface DayMix {
   cleanShare: number
   sources: FuelSource[]
 }
+
+export interface OptimalWindow {
+  start: string
+  end: string
+  cleanShare: number
+}

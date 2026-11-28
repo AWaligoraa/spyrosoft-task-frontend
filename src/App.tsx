@@ -1,10 +1,15 @@
+import { ChargingWindow } from './ChargingWindow'
 import { GenerationMix } from './GenerationMix'
 
 function App() {
   return (
     <main>
-      <h1>Energy mix</h1>
+      <header className="page-header">
+        <h1>Energy mix</h1>
+        <p>UK generation for the next three days, and the cleanest time to charge.</p>
+      </header>
       <GenerationMix />
+      <ChargingWindow />
     </main>
   )
 }
