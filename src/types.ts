@@ -15,12 +15,14 @@ export interface OptimalWindow {
   start: string
   end: string
   cleanShare: number
+  availableChargers?: Charger[]
 }
 
 export interface Charger {
   id: number
   name: string
   location: string
+  city?: string
 }
 
 export interface Reservation {

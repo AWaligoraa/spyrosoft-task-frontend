@@ -20,6 +20,10 @@ function validHours(value: string): number | null {
   return hours
 }
 
+function chargerPlace(charger: Charger): string {
+  return charger.city ? `${charger.location}, ${charger.city}` : charger.location
+}
+
 function byStart(a: Reservation, b: Reservation): number {
   return parseISO(a.startsAt).getTime() - parseISO(b.startsAt).getTime()
 }
@@ -172,7 +176,7 @@ export function Reservations() {
           <select value={chargerId} onChange={(event) => setChargerId(event.target.value)}>
             {chargers.map((charger) => (
               <option key={charger.id} value={charger.id}>
-                {charger.name} · {charger.location}
+                {charger.name} · {chargerPlace(charger)}
               </option>
             ))}
           </select>
@@ -250,7 +254,7 @@ export function Reservations() {
           <li key={reservation.id}>
             <div>
               <strong>{reservation.charger.name}</strong>
-              <span>{reservation.charger.location}</span>
+              <span>{chargerPlace(reservation.charger)}</span>
               <span>{timeRange(reservation)}</span>
               <span>{reservation.userName}</span>
             </div>

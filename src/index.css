@@ -175,20 +175,56 @@ h1 {
 }
 
 .window input,
+.window select,
 .window button {
   font: inherit;
   border-radius: 10px;
   padding: 10px 14px;
 }
 
-.window input {
+.window input[type='number'] {
   width: 5.5rem;
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--line);
 }
 
+.window select {
+  min-width: 9rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.window select:disabled {
+  opacity: 0.55;
+}
+
+.window label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+  color: var(--text);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.window label.check input {
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.window .hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .window input:focus-visible,
+.window select:focus-visible,
 .window button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -230,6 +266,11 @@ h1 {
 
 .window-result p:nth-child(2) {
   margin-top: 4px;
+}
+
+.window-result ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
 }
 
 .reservations {
