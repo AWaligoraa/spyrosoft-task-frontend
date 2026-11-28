@@ -1,7 +1,8 @@
-import { format, parseISO } from 'date-fns'
+import { parseISO } from 'date-fns'
 import { useEffect, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { getGenerationMix } from './api'
+import { daySummary, fuelLabel, useI18n } from './i18n'
 import type { DayMix, FuelSource } from './types'
 
 const fuelColor: Record<string, string> = {
@@ -17,10 +18,6 @@ const fuelColor: Record<string, string> = {
 }
 
 const fuelOrder = ['nuclear', 'wind', 'solar', 'hydro', 'biomass', 'gas', 'coal', 'imports', 'other']
-
-function fuelName(fuel: string): string {
-  return fuel.charAt(0).toUpperCase() + fuel.slice(1)
-}
 
 function percent(value: number): string {
   return `${value.toFixed(1)}%`
@@ -38,6 +35,7 @@ function legendFuels(days: DayMix[]): string[] {
 }
 
 export function GenerationMix() {
+  const { language, localize, formatDate } = useI18n()
   const [days, setDays] = useState<DayMix[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -60,10 +58,10 @@ export function GenerationMix() {
   }, [])
 
   if (error) {
-    return <p className="status">{error}</p>
+    return <p className="status">{localize(error)}</p>
   }
   if (!days) {
-    return <p className="status">Loading the mix…</p>
+    return <p className="status">{language === 'pl' ? 'Wczytywanie miksu…' : 'Loading the mix…'}</p>
   }
 
   return (
@@ -71,7 +69,7 @@ export function GenerationMix() {
       <section className="days">
         {days.map((day) => (
           <article className="day" key={day.date}>
-            <h2>{format(parseISO(day.date), 'd MMMM yyyy')}</h2>
+            <h2>{formatDate(parseISO(day.date), 'd MMMM yyyy')}</h2>
             <div className="chart">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -89,20 +87,16 @@ export function GenerationMix() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value, name) => [percent(Number(value)), fuelName(String(name))]}
+                    formatter={(value, name) => [percent(Number(value)), fuelLabel(language, String(name))]}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <p className="chart-center">
                 <span>{percent(day.cleanShare)}</span>
-                <span>clean</span>
+                <span>{language === 'pl' ? 'czysta' : 'clean'}</span>
               </p>
             </div>
-            <p className="status">
-              {day.complete
-                ? `Full day, ${day.slotCount} slots`
-                : `Partial day, average of ${day.slotCount} slots`}
-            </p>
+            <p className="status">{daySummary(language, day.complete, day.slotCount)}</p>
           </article>
         ))}
       </section>
@@ -110,7 +104,7 @@ export function GenerationMix() {
         {legendFuels(days).map((fuel) => (
           <li key={fuel}>
             <span className="swatch" style={{ background: fuelColor[fuel] ?? '#737373' }} />
-            {fuelName(fuel)}
+            {fuelLabel(language, fuel)}
           </li>
         ))}
       </ul>

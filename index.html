@@ -11,6 +11,10 @@
         if (theme === 'light' || theme === 'dark') {
           document.documentElement.dataset.theme = theme
         }
+        const language = localStorage.getItem('language')
+        if (language === 'pl' || language === 'en') {
+          document.documentElement.lang = language
+        }
       } catch {
         /* storage can be blocked; the page then follows the system theme */
       }

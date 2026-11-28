@@ -1,11 +1,8 @@
-import { format, parseISO } from 'date-fns'
+import { parseISO } from 'date-fns'
 import { type FormEvent, useEffect, useState } from 'react'
 import { chargingHoursMessage, getChargers, getChargingWindow } from './api'
+import { cityLabel, useI18n, type Language } from './i18n'
 import type { Charger, OptimalWindow } from './types'
-
-function localTime(value: string): string {
-  return format(parseISO(value), 'd MMMM yyyy, HH:mm')
-}
 
 function validHours(value: string): number | null {
   if (!/^\d+$/.test(value)) {
@@ -18,11 +15,12 @@ function validHours(value: string): number | null {
   return hours
 }
 
-function chargerPlace(charger: Charger): string {
-  return charger.city ? `${charger.location}, ${charger.city}` : charger.location
+function chargerPlace(charger: Charger, language: Language): string {
+  return charger.city ? `${charger.location}, ${cityLabel(language, charger.city)}` : charger.location
 }
 
 export function ChargingWindow() {
+  const { language, localize, formatDate } = useI18n()
   const [hours, setHours] = useState('2')
   const [bookable, setBookable] = useState(false)
   const [city, setCity] = useState('')
@@ -79,10 +77,10 @@ export function ChargingWindow() {
 
   return (
     <section className="window">
-      <h2>Charging window</h2>
+      <h2>{language === 'pl' ? 'Okno ładowania' : 'Charging window'}</h2>
       <form onSubmit={onSubmit} noValidate>
         <label>
-          Hours
+          {language === 'pl' ? 'Godziny' : 'Hours'}
           <input
             type="number"
             inputMode="numeric"
@@ -96,39 +94,52 @@ export function ChargingWindow() {
             checked={bookable}
             onChange={(event) => setBookable(event.target.checked)}
           />
-          Only a time I can book
+          {language === 'pl' ? 'Tylko termin, który mogę zarezerwować' : 'Only a time I can book'}
         </label>
         <label>
-          City
+          {language === 'pl' ? 'Miasto' : 'City'}
           <select value={city} disabled={!bookable} onChange={(event) => setCity(event.target.value)}>
-            <option value="">All</option>
+            <option value="">{language === 'pl' ? 'Wszystkie' : 'All'}</option>
             {cities.map((name) => (
               <option key={name} value={name}>
-                {name}
+                {cityLabel(language, name)}
               </option>
             ))}
           </select>
         </label>
         <button type="submit" disabled={loading}>
-          {loading ? 'Looking…' : 'Find window'}
+          {loading
+            ? language === 'pl'
+              ? 'Szukam…'
+              : 'Looking…'
+            : language === 'pl'
+              ? 'Znajdź okno'
+              : 'Find window'}
         </button>
       </form>
-      <p className="hint">Covers today and tomorrow only. Later bookings stay manual.</p>
-      {error && <p className="error">{error}</p>}
+      <p className="hint">
+        {language === 'pl'
+          ? 'Obejmuje tylko dziś i jutro. Późniejsze rezerwacje wybierasz ręcznie.'
+          : 'Covers today and tomorrow only. Later bookings stay manual.'}
+      </p>
+      {error && <p className="error">{localize(error)}</p>}
       {result && (
         <div className="window-result">
           <p>
-            {localTime(result.start)} – {localTime(result.end)}
+            {formatDate(parseISO(result.start), 'd MMMM yyyy, HH:mm')} –{' '}
+            {formatDate(parseISO(result.end), 'd MMMM yyyy, HH:mm')}
           </p>
-          <p>Clean energy: {result.cleanShare.toFixed(1)}%</p>
-          <p className="status">{format(parseISO(result.start), 'zzz')}</p>
+          <p>
+            {language === 'pl' ? 'Czysta energia' : 'Clean energy'}: {result.cleanShare.toFixed(1)}%
+          </p>
+          <p className="status">{formatDate(parseISO(result.start), 'zzz')}</p>
           {free.length > 0 && (
             <>
-              <p>Free chargers</p>
+              <p>{language === 'pl' ? 'Wolne ładowarki' : 'Free chargers'}</p>
               <ul>
                 {free.map((charger) => (
                   <li key={charger.id}>
-                    {charger.name} · {chargerPlace(charger)}
+                    {charger.name} · {chargerPlace(charger, language)}
                   </li>
                 ))}
               </ul>

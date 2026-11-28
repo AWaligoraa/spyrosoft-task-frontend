@@ -1,6 +1,7 @@
 import { addDays, addHours, format, parseISO, startOfDay, startOfHour, startOfWeek } from 'date-fns'
 import { type FormEvent, useEffect, useState } from 'react'
 import { cancelReservation, chargingHoursMessage, createReservation, getChargers, getReservations } from './api'
+import { cityLabel, useI18n, type Language } from './i18n'
 import type { Charger, Reservation } from './types'
 
 const chargerColors = ['#16a34a', '#0284c7', '#ea580c', '#7c3aed', '#ca8a04']
@@ -20,8 +21,8 @@ function validHours(value: string): number | null {
   return hours
 }
 
-function chargerPlace(charger: Charger): string {
-  return charger.city ? `${charger.location}, ${charger.city}` : charger.location
+function chargerPlace(charger: Charger, language: Language): string {
+  return charger.city ? `${charger.location}, ${cityLabel(language, charger.city)}` : charger.location
 }
 
 function byStart(a: Reservation, b: Reservation): number {
@@ -34,25 +35,26 @@ function coversDay(reservation: Reservation, day: Date): boolean {
   return start < addDays(startOfDay(day), 1) && end > startOfDay(day)
 }
 
-function timeRange(reservation: Reservation): string {
+function timeRange(reservation: Reservation, formatDate: (date: Date, pattern: string) => string): string {
   const start = parseISO(reservation.startsAt)
   const end = parseISO(reservation.endsAt)
   if (format(start, 'yyyy-MM-dd') === format(end, 'yyyy-MM-dd')) {
-    return `${format(start, 'd MMM yyyy, HH:mm')}–${format(end, 'HH:mm')}`
+    return `${formatDate(start, 'd MMM yyyy, HH:mm')}–${formatDate(end, 'HH:mm')}`
   }
-  return `${format(start, 'd MMM yyyy, HH:mm')} – ${format(end, 'd MMM yyyy, HH:mm')}`
+  return `${formatDate(start, 'd MMM yyyy, HH:mm')} – ${formatDate(end, 'd MMM yyyy, HH:mm')}`
 }
 
-function blockTime(reservation: Reservation): string {
+function blockTime(reservation: Reservation, formatDate: (date: Date, pattern: string) => string): string {
   const start = parseISO(reservation.startsAt)
   const end = parseISO(reservation.endsAt)
   if (format(start, 'yyyy-MM-dd') === format(end, 'yyyy-MM-dd')) {
-    return `${format(start, 'HH:mm')}–${format(end, 'HH:mm')}`
+    return `${formatDate(start, 'HH:mm')}–${formatDate(end, 'HH:mm')}`
   }
-  return `${format(start, 'd MMM HH:mm')} – ${format(end, 'd MMM HH:mm')}`
+  return `${formatDate(start, 'd MMM HH:mm')} – ${formatDate(end, 'd MMM HH:mm')}`
 }
 
 export function Reservations() {
+  const { language, localize, formatDate } = useI18n()
   const [chargers, setChargers] = useState<Charger[]>([])
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [ready, setReady] = useState(false)
@@ -150,16 +152,16 @@ export function Reservations() {
   if (loadError) {
     return (
       <section className="reservations">
-        <h2>Reservations</h2>
-        <p className="error">{loadError}</p>
+        <h2>{language === 'pl' ? 'Rezerwacje' : 'Reservations'}</h2>
+        <p className="error">{localize(loadError)}</p>
       </section>
     )
   }
   if (!ready) {
     return (
       <section className="reservations">
-        <h2>Reservations</h2>
-        <p className="status">Loading reservations…</p>
+        <h2>{language === 'pl' ? 'Rezerwacje' : 'Reservations'}</h2>
+        <p className="status">{language === 'pl' ? 'Wczytywanie rezerwacji…' : 'Loading reservations…'}</p>
       </section>
     )
   }
@@ -169,20 +171,20 @@ export function Reservations() {
 
   return (
     <section className="reservations">
-      <h2>Reservations</h2>
+      <h2>{language === 'pl' ? 'Rezerwacje' : 'Reservations'}</h2>
       <form className="reservation-form" onSubmit={onSubmit} noValidate>
         <label>
-          Charger
+          {language === 'pl' ? 'Ładowarka' : 'Charger'}
           <select value={chargerId} onChange={(event) => setChargerId(event.target.value)}>
             {chargers.map((charger) => (
               <option key={charger.id} value={charger.id}>
-                {charger.name} · {chargerPlace(charger)}
+                {charger.name} · {chargerPlace(charger, language)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          Name
+          {language === 'pl' ? 'Imię' : 'Name'}
           <input
             type="text"
             maxLength={100}
@@ -191,7 +193,7 @@ export function Reservations() {
           />
         </label>
         <label>
-          Starts
+          {language === 'pl' ? 'Start' : 'Starts'}
           <input
             type="datetime-local"
             value={startsAt}
@@ -199,7 +201,7 @@ export function Reservations() {
           />
         </label>
         <label>
-          Hours
+          {language === 'pl' ? 'Godziny' : 'Hours'}
           <input
             type="number"
             inputMode="numeric"
@@ -208,20 +210,20 @@ export function Reservations() {
           />
         </label>
         <button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Book'}
+          {saving ? (language === 'pl' ? 'Zapisuję…' : 'Saving…') : language === 'pl' ? 'Rezerwuj' : 'Book'}
         </button>
       </form>
-      {actionError && <p className="error">{actionError}</p>}
+      {actionError && <p className="error">{localize(actionError)}</p>}
 
       <div className="week-nav">
         <button type="button" className="quiet" onClick={() => setWeekStart(addDays(weekStart, -7))}>
-          Previous week
+          {language === 'pl' ? 'Poprzedni tydzień' : 'Previous week'}
         </button>
         <p>
-          {format(weekStart, 'd MMM')} – {format(addDays(weekStart, 6), 'd MMM yyyy')}
+          {formatDate(weekStart, 'd MMM')} – {formatDate(addDays(weekStart, 6), 'd MMM yyyy')}
         </p>
         <button type="button" className="quiet" onClick={() => setWeekStart(addDays(weekStart, 7))}>
-          Next week
+          {language === 'pl' ? 'Następny tydzień' : 'Next week'}
         </button>
       </div>
       <div className="calendar">
@@ -229,15 +231,15 @@ export function Reservations() {
           const dayBookings = booked.filter((reservation) => coversDay(reservation, day))
           return (
             <div className="calendar-day" key={day.toISOString()}>
-              <h3>{format(day, 'EEE d')}</h3>
-              {dayBookings.length === 0 && <p className="status">Free</p>}
+              <h3>{formatDate(day, 'EEE d')}</h3>
+              {dayBookings.length === 0 && <p className="status">{language === 'pl' ? 'Wolne' : 'Free'}</p>}
               {dayBookings.map((reservation) => (
                 <article
                   className="booking"
                   key={reservation.id}
                   style={{ borderColor: colorFor(reservation.charger) }}
                 >
-                  <p>{blockTime(reservation)}</p>
+                  <p>{blockTime(reservation, formatDate)}</p>
                   <p>{reservation.charger.name}</p>
                   <p>{reservation.userName}</p>
                 </article>
@@ -247,19 +249,21 @@ export function Reservations() {
         })}
       </div>
 
-      <h3>Booked times</h3>
-      {booked.length === 0 && <p className="status">No reservations yet.</p>}
+      <h3>{language === 'pl' ? 'Zarezerwowane terminy' : 'Booked times'}</h3>
+      {booked.length === 0 && (
+        <p className="status">{language === 'pl' ? 'Nie ma jeszcze rezerwacji.' : 'No reservations yet.'}</p>
+      )}
       <ul className="reservation-list">
         {booked.map((reservation) => (
           <li key={reservation.id}>
             <div>
               <strong>{reservation.charger.name}</strong>
-              <span>{chargerPlace(reservation.charger)}</span>
-              <span>{timeRange(reservation)}</span>
+              <span>{chargerPlace(reservation.charger, language)}</span>
+              <span>{timeRange(reservation, formatDate)}</span>
               <span>{reservation.userName}</span>
             </div>
             <button type="button" className="quiet" onClick={() => onCancel(reservation.id)}>
-              Cancel
+              {language === 'pl' ? 'Anuluj' : 'Cancel'}
             </button>
           </li>
         ))}
