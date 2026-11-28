@@ -231,3 +231,176 @@ h1 {
 .window-result p:nth-child(2) {
   margin-top: 4px;
 }
+
+.reservations {
+  margin-top: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.reservations h2,
+.reservations h3 {
+  margin: 0;
+}
+
+.reservations h3 {
+  margin-top: 28px;
+  font-size: 18px;
+}
+
+.reservation-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1.3fr 5.5rem auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+@media (max-width: 800px) {
+  .reservation-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reservation-form label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reservations select,
+.reservations input,
+.reservations button {
+  font: inherit;
+  border-radius: 10px;
+}
+
+.reservations select,
+.reservations input {
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+
+.reservations select:focus-visible,
+.reservations input:focus-visible,
+.reservations button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reservation-form button[type='submit'] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border: 0;
+  padding: 10px 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.reservation-form button[type='submit']:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.quiet {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.week-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.week-nav p {
+  margin: 0;
+  font-weight: 650;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 800px) {
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.calendar-day {
+  min-height: 112px;
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+
+.calendar-day h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.booking {
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+}
+
+.booking p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.booking p:first-child {
+  font-weight: 650;
+}
+
+.reservation-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reservation-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.reservation-list div {
+  display: grid;
+  gap: 2px;
+}
+
+.reservation-list span {
+  color: var(--muted);
+  font-size: 14px;
+}

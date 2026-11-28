@@ -16,3 +16,24 @@ export interface OptimalWindow {
   end: string
   cleanShare: number
 }
+
+export interface Charger {
+  id: number
+  name: string
+  location: string
+}
+
+export interface Reservation {
+  id: number
+  charger: Charger
+  userName: string
+  startsAt: string
+  endsAt: string
+}
+
+export interface CreateReservationRequest {
+  chargerId: number
+  userName: string
+  startsAt: string
+  hours: number
+}

@@ -1,5 +1,6 @@
 import { ChargingWindow } from './ChargingWindow'
 import { GenerationMix } from './GenerationMix'
+import { Reservations } from './Reservations'
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
       </header>
       <GenerationMix />
       <ChargingWindow />
+      <Reservations />
     </main>
   )
 }
