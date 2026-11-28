@@ -1,7 +1,10 @@
+import { GenerationMix } from './GenerationMix'
+
 function App() {
   return (
     <main>
-      <h1>Miks energii</h1>
+      <h1>Energy mix</h1>
+      <GenerationMix />
     </main>
   )
 }
