@@ -63,6 +63,7 @@ it('saves a reservation onto the calendar and the list', async () => {
   expect(await screen.findByText('15:00–17:00')).toBeInTheDocument()
   expect(screen.getByText('1 Dec 2026, 15:00–17:00')).toBeInTheDocument()
   expect(screen.getAllByText('Anna').length).toBeGreaterThan(0)
+  expect(screen.getByRole('button', { name: 'Export calendar' })).toBeInTheDocument()
 })
 
 it('shows a message when the selected charger is already booked', async () => {

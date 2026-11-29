@@ -453,6 +453,15 @@ h1 {
   font-weight: 650;
 }
 
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+}
+
 .reservation-list {
   margin: 12px 0 0;
   padding: 0;

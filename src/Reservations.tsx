@@ -1,6 +1,7 @@
 import { addDays, addHours, format, parseISO, startOfDay, startOfHour, startOfWeek } from 'date-fns'
 import { type FormEvent, useEffect, useState } from 'react'
 import { cancelReservation, chargingHoursMessage, createReservation, getChargers, getReservations } from './api'
+import { calendarFile, downloadCalendar } from './calendarFile'
 import { cityLabel, useI18n, type Language } from './i18n'
 import type { Charger, Reservation } from './types'
 
@@ -249,7 +250,26 @@ export function Reservations() {
         })}
       </div>
 
-      <h3>{language === 'pl' ? 'Zarezerwowane terminy' : 'Booked times'}</h3>
+      <div className="section-heading">
+        <h3>{language === 'pl' ? 'Zarezerwowane terminy' : 'Booked times'}</h3>
+        {booked.length > 0 && (
+          <button
+            type="button"
+            className="quiet"
+            onClick={() =>
+              downloadCalendar(
+                'reservations.ics',
+                calendarFile(
+                  booked,
+                  booked.map((reservation) => chargerPlace(reservation.charger, language)),
+                ),
+              )
+            }
+          >
+            {language === 'pl' ? 'Eksportuj kalendarz' : 'Export calendar'}
+          </button>
+        )}
+      </div>
       {booked.length === 0 && (
         <p className="status">{language === 'pl' ? 'Nie ma jeszcze rezerwacji.' : 'No reservations yet.'}</p>
       )}
