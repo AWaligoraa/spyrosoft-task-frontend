@@ -1,5 +1,5 @@
 import { apiUrl } from './config'
-import type { Charger, CreateReservationRequest, DayMix, OptimalWindow, Reservation } from './types'
+import type { Charger, CleanPoint, CreateReservationRequest, DayMix, OptimalWindow, Reservation } from './types'
 
 export const chargingHoursMessage = 'Charging time must be between 1 and 6 hours'
 
@@ -17,6 +17,19 @@ export async function getGenerationMix(): Promise<DayMix[]> {
   }
   if (!response.ok) {
     throw new Error(`Could not load the mix (${response.status})`)
+  }
+  return response.json()
+}
+
+export async function getGenerationHistory(): Promise<CleanPoint[]> {
+  let response: Response
+  try {
+    response = await fetch(`${apiUrl}/api/generation-history`)
+  } catch {
+    throw new Error('Could not load the history')
+  }
+  if (!response.ok) {
+    throw new Error(`Could not load the history (${response.status})`)
   }
   return response.json()
 }

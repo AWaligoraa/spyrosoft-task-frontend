@@ -3,6 +3,12 @@ export interface FuelSource {
   perc: number
 }
 
+export interface CleanPoint {
+  from: string
+  date: string
+  cleanShare: number
+}
+
 export interface DayMix {
   date: string
   slotCount: number

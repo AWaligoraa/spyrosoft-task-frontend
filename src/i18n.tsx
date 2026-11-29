@@ -18,6 +18,8 @@ const fuelPl: Record<string, string> = {
 
 const exactPl: Record<string, string> = {
   'Could not reach the backend': 'Nie udało się połączyć z serwerem',
+  'Could not load the history': 'Nie udało się wczytać historii',
+  'No half-hour history for those days.': 'Brak półgodzinnej historii dla tych dni.',
   'Charging time must be between 1 and 6 hours': 'Czas ładowania musi wynosić od 1 do 6 godzin',
   'Not enough forecast data to find a charging window': 'Za mało danych prognozy, żeby znaleźć okno ładowania',
   'No free charging window': 'Brak wolnego okna ładowania',
@@ -36,6 +38,7 @@ const exactPl: Record<string, string> = {
 
 const patternPl: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
   [/^Could not load the mix \((\d+)\)$/, (match) => `Nie udało się wczytać miksu (${match[1]})`],
+  [/^Could not load the history \((\d+)\)$/, (match) => `Nie udało się wczytać historii (${match[1]})`],
   [/^Could not load the charging window \((\d+)\)$/, (match) => `Nie udało się wczytać okna ładowania (${match[1]})`],
   [/^Could not load chargers \((\d+)\)$/, (match) => `Nie udało się wczytać ładowarek (${match[1]})`],
   [/^Could not load reservations \((\d+)\)$/, (match) => `Nie udało się wczytać rezerwacji (${match[1]})`],

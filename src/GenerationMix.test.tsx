@@ -49,3 +49,27 @@ it('shows an error when the generation mix cannot be loaded', async () => {
 
   expect(await screen.findByText('Could not reach the backend')).toBeInTheDocument()
 })
+
+it('shows the clean energy history for the previous week', async () => {
+  install({
+    mix: [day('2026-11-28', 61)],
+    history: [
+      { from: '2026-11-21T00:00:00Z', date: '2026-11-21', cleanShare: 40 },
+      { from: '2026-11-21T00:30:00Z', date: '2026-11-21', cleanShare: 55 },
+    ],
+  })
+  render(<App />)
+
+  expect(await screen.findByRole('heading', { name: 'Clean energy over the last 7 days' })).toBeInTheDocument()
+  expect(screen.getByText('Each point is 30 minutes, for the seven London days before today.')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '28 November 2026' })).toBeInTheDocument()
+})
+
+it('keeps the mix when the history cannot be loaded', async () => {
+  install({ mix: [day('2026-11-28', 61)], history: 'fail' })
+  render(<App />)
+
+  expect(await screen.findByRole('heading', { name: '28 November 2026' })).toBeInTheDocument()
+  expect(screen.getByText('Could not load the history')).toBeInTheDocument()
+  expect(screen.getByText('61.0%')).toBeInTheDocument()
+})

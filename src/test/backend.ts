@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import type { Charger, DayMix, Reservation } from '../types'
+import type { Charger, CleanPoint, DayMix, Reservation } from '../types'
 
 const chargers: Charger[] = [
   { id: 1, name: 'CP-01', location: 'Canary Wharf, London' },
@@ -29,6 +29,7 @@ function json(body: unknown, status = 200): Response {
 
 export function install(options: {
   mix?: DayMix[] | 'fail'
+  history?: CleanPoint[] | 'fail'
   chargers?: Charger[]
   windowStatus?: number
   windowBody?: { start: string; end: string; cleanShare: number; availableChargers?: Charger[] }
@@ -46,6 +47,12 @@ export function install(options: {
           throw new TypeError('Failed to fetch')
         }
         return json(options.mix ?? [])
+      }
+      if (url.endsWith('/api/generation-history')) {
+        if (options.history === 'fail') {
+          throw new TypeError('Failed to fetch')
+        }
+        return json(options.history ?? [])
       }
       if (url.includes('/api/charging-window')) {
         if (options.windowStatus) {
